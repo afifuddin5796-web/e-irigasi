@@ -47,6 +47,27 @@ Sheet yang dibaca: `5`, `5a`, dan `06`. Kolom hari ke-1 sampai ke-11 pada sheet 
 
 Perubahan yang tadinya hanya tersimpan di perangkat pengelola **dibersihkan otomatis** begitu `data.json` baru terbaca, jadi tidak ada data lama yang menutupi data resmi. Kalau perlu membatalkan semua perubahan di sebuah perangkat, tekan **Hapus semua perubahan di perangkat ini** di layar pilih juru.
 
+## 3b. Data limpasan dan debit otomatis (`laporan.json`)
+
+Data limpasan (loberan) dan debit dari Excel laporan 10 harian dimuat otomatis dari `laporan.json`, jadi tampil tanpa perlu mengunggah Excel di aplikasi. `laporan.json` hanya dipakai untuk DI yang di `data.json` belum punya data limpasan. Begitu Anda mengunggah Excel baru di mode pengelola lalu mengunggah `data.json` yang baru, data di `data.json` yang dipakai.
+
+Membuat `laporan.json` dari Excel terbaru memakai skrip yang sama dengan `data.json`: `python tools/bangun_data.py data_sumber .` menghasilkan `data.json` dan `laporan.json` sekaligus. Unggah `laporan.json` saja bila Anda tidak ingin mengganti `data.json`.
+
+## 4b. Memperbarui baku sawah resmi (Excel mutasi)
+
+Setiap tahun, atau setiap ada Excel Daftar Mutasi Baku Sawah (Formulir B3) yang baru:
+1. Buka **mode pengelola**. Di layar pilih juru, bagian **Perbarui baku sawah (Excel mutasi)**, pilih Excel itu.
+2. Aplikasi membaca sheet UPT (yang namanya memuat "UPT"), memeriksa bahwa jumlah baris rinci sama dengan baris JUMLAH TOTAL di Excel, lalu mengganti total, tabel per kecamatan, baku per desa, dan baku tiap DI.
+3. **Unduh data.json untuk dibagikan** lalu unggah ke GitHub seperti biasa. Data resmi ikut terbawa di berkas itu.
+
+Cara lain tanpa aplikasi: `python tools/bangun_mutasi.py "data_sumber/MUTASI_BAKU_SAWAH....xlsx" mutasi.json`, lalu unggah `mutasi.json`. Aplikasi memakai urutan prioritas: hasil impor di perangkat, lalu data di `data.json`, lalu `mutasi.json`.
+
+Luas baku yang Anda ubah manual di tab Ringkasan tetap menang atas data resmi.
+
+## 4c. Skema gabungan UPT
+
+Bila berkas DXF gabungan berubah: `python tools/bangun_gabungan.py "data_sumber/SKEMA_GABUNGAN....dxf" skema/gabungan`, lalu unggah folder `skema/gabungan` dengan GitHub Desktop. Skrip membuat 5 peta seluruh UPT dan 3 lembar (PSK, PSE, Sosiohidro) untuk tiap juru.
+
 ## 5. Menambah sumber air, bendung, atau bangunan baru
 
 Dikerjakan di **mode pengelola**. Ada dua cara.

@@ -1,0 +1,176 @@
+{
+ "upt": [
+  {
+   "k": "upt-daerah-irigasi",
+   "judul": "Peta skema daerah irigasi",
+   "w": 4811,
+   "h": 3280
+  },
+  {
+   "k": "upt-konstruksi",
+   "judul": "Peta skema konstruksi",
+   "w": 4812,
+   "h": 3280
+  },
+  {
+   "k": "upt-sosiohidro",
+   "judul": "Peta skema sosiohidro",
+   "w": 4811,
+   "h": 3280
+  },
+  {
+   "k": "upt-pekarya",
+   "judul": "Ploting tenaga pekarya",
+   "w": 4812,
+   "h": 3281
+  },
+  {
+   "k": "upt-pob-ppa",
+   "judul": "Ploting tenaga POB dan PPA",
+   "w": 4811,
+   "h": 3281
+  }
+ ],
+ "juru": {
+  "Sadan": [
+   {
+    "k": "juru-sadan-psk",
+    "judul": "PSK",
+    "w": 1545,
+    "h": 1149
+   },
+   {
+    "k": "juru-sadan-pse",
+    "judul": "PSE",
+    "w": 1544,
+    "h": 1149
+   },
+   {
+    "k": "juru-sadan-sosiohidro",
+    "judul": "Sosiohidro",
+    "w": 1545,
+    "h": 1149
+   }
+  ],
+  "Krangkong": [
+   {
+    "k": "juru-krangkong-psk",
+    "judul": "PSK",
+    "w": 1545,
+    "h": 1149
+   },
+   {
+    "k": "juru-krangkong-pse",
+    "judul": "PSE",
+    "w": 1544,
+    "h": 1149
+   },
+   {
+    "k": "juru-krangkong-sosiohidro",
+    "judul": "Sosiohidro",
+    "w": 1545,
+    "h": 1149
+   }
+  ],
+  "Sukorejo": [
+   {
+    "k": "juru-sukorejo-psk",
+    "judul": "PSK",
+    "w": 1545,
+    "h": 1148
+   },
+   {
+    "k": "juru-sukorejo-pse",
+    "judul": "PSE",
+    "w": 1544,
+    "h": 1148
+   },
+   {
+    "k": "juru-sukorejo-sosiohidro",
+    "judul": "Sosiohidro",
+    "w": 1545,
+    "h": 1148
+   }
+  ],
+  "Sukun": [
+   {
+    "k": "juru-sukun-psk",
+    "judul": "PSK",
+    "w": 1545,
+    "h": 1149
+   },
+   {
+    "k": "juru-sukun-pse",
+    "judul": "PSE",
+    "w": 1544,
+    "h": 1149
+   },
+   {
+    "k": "juru-sukun-sosiohidro",
+    "judul": "Sosiohidro",
+    "w": 1545,
+    "h": 1149
+   }
+  ],
+  "Rejoso": [
+   {
+    "k": "juru-rejoso-psk",
+    "judul": "PSK",
+    "w": 1533,
+    "h": 1191
+   },
+   {
+    "k": "juru-rejoso-pse",
+    "judul": "PSE",
+    "w": 1532,
+    "h": 1191
+   },
+   {
+    "k": "juru-rejoso-sosiohidro",
+    "judul": "Sosiohidro",
+    "w": 1533,
+    "h": 1191
+   }
+  ],
+  "Sengon": [
+   {
+    "k": "juru-sengon-psk",
+    "judul": "PSK",
+    "w": 1533,
+    "h": 1191
+   },
+   {
+    "k": "juru-sengon-pse",
+    "judul": "PSE",
+    "w": 1532,
+    "h": 1191
+   },
+   {
+    "k": "juru-sengon-sosiohidro",
+    "judul": "Sosiohidro",
+    "w": 1533,
+    "h": 1191
+   }
+  ],
+  "Purwodadi": [
+   {
+    "k": "juru-purwodadi-psk",
+    "judul": "PSK",
+    "w": 1533,
+    "h": 1190
+   },
+   {
+    "k": "juru-purwodadi-pse",
+    "judul": "PSE",
+    "w": 1532,
+    "h": 1190
+   },
+   {
+    "k": "juru-purwodadi-sosiohidro",
+    "judul": "Sosiohidro",
+    "w": 1533,
+    "h": 1190
+   }
+  ]
+ }
+}

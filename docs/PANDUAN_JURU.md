@@ -21,6 +21,12 @@ Setelah memilih nama juru, layar pertama menampilkan **kelompok aset** di wilaya
 4. Ketuk huruf berwarna (nama petak, bangunan bagi, bendung) untuk melihat datanya.
 5. Tombol **Unduh gambar (PNG)** menyimpan lembar yang sedang dilihat sebagai gambar berlatar gelap. **Unduh untuk cetak (latar putih)** menyimpannya berlatar putih dengan warna garis yang lebih gelap, cocok untuk dicetak atau dikirim lewat WhatsApp.
 
+## Skema gabungan dan skema juru
+
+- Dari **beranda**, bagian **Skema gabungan**, ketuk **Skema gabungan seluruh UPT** untuk melihat peta skema daerah irigasi, konstruksi, dan sosiohidro seluruh UPT, serta ploting tenaga pekarya dan POB/PPA. Gambarnya besar, jadi tulisan baru muncul setelah diperbesar. Geser dan cubit untuk memperbesar.
+- Setelah memilih juru, buka tab **Skema juru** untuk melihat tiga lembar wilayah juru itu (PSK, PSE, dan Sosiohidro).
+- Keduanya punya tombol **Unduh gambar (PNG)** dan **Unduh untuk cetak (latar putih)**.
+
 ## Melihat aset per desa
 
 Selain per kelompok, aset bisa dilihat per **desa**, misalnya untuk tahu bendung dan sumber air apa saja yang ada di desa tertentu.
@@ -43,7 +49,7 @@ Desa ditentukan dari koordinat aset dan peta batas desa Kabupaten Pasuruan, jadi
    - bila diminta melaporkan kondisi, pilih kondisinya dan tulis catatan singkat.
 5. Tekan **Kirim**. Foto langsung bisa dilihat semua juru.
 
-Pada rincian **bendung** dan **sumber air** ada bagian **Limpasan (loberan)** berisi data pengukuran 10 harian terakhir. Tab **Debit** pada daerah irigasi menampilkan limpasan semua bendung di DI itu.
+Pada daftar **Bendung** dan **Sumber air**, di kanan setiap aset tertulis status limpasannya, misalnya **Limpasan 950 lt/dt** (warna merah) atau **Tanpa limpasan**. Pada rincian **bendung** dan **sumber air** ada bagian **Limpasan (loberan)** berisi data pengukuran 10 harian terakhir. Tab **Debit** pada daerah irigasi menampilkan limpasan semua bendung di DI itu.
 
 Di bagian atas rincian bangunan ada foto yang sudah ada, jadi Anda bisa melihat foto lama sebagai pembanding.
 
