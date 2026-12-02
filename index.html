@@ -164,11 +164,21 @@ async function listSk(){
   const lv=$('#lv');lv.innerHTML='<p class="note">Memuat…</p>';
   try{const I=await muatGab(),L=I.juru[st.j];if(!L){lv.innerHTML='<p class="lead">Skema untuk juru ini belum tersedia.</p>';return}
     if(st.v!='sk'||!st.j)return;gabView(lv,L,st.gj||0,i=>{st.gj=i;listSk()},'Urutan kolom mengikuti peta gabungan: PSK, PSE, dan Sosiohidro.')}catch(e){lv.innerHTML='<p class="lead">Skema juru belum tersedia. Pastikan folder skema/gabungan sudah ada di repositori.</p>'}}
+const diHulu=d=>{const L=d.bangunan.filter(b=>{const k=kat(b[0]);return k=='bendung'||k=='sumber'});return L.length?L:d.bangunan},
+diEl=d=>{let m=null;for(const b of diHulu(d)){const v=EV[ek(b)];if(v!=null&&(m==null||v>m))m=v}return m};
 function listDI(a){
-  $('#lv').innerHTML=(ADM?diform():'')+'<input type="search" id="q" placeholder="Cari daerah irigasi" aria-label="Cari daerah irigasi"><div id="ls"></div>';if(ADM)dibind();
-  const draw=()=>{const q=$('#q').value.toLowerCase();$('#ls').innerHTML=a.filter(d=>d.nama.toLowerCase().includes(q)).map(d=>`<button class="row" data-i="${d.id}"><b>DI ${esc(d.nama)}</b><em>${n1(baku(d),0)} ha</em><span>${n1(d.panjangKm,2)} km saluran · ${d.bangunan.length} bangunan</span><span style="text-align:right">peta ${d.tahun}</span></button>`).join('')||'<p class="lead">Tidak ada yang cocok.</p>';
-    $('#ls').querySelectorAll('.row').forEach(b=>b.onclick=()=>{st.d=DB.di.find(d=>d.id==b.dataset.i);st.tab='ring';route()})};
-  $('#q').oninput=draw;draw();
+  if(!st.ud)st.ud='el';
+  $('#lv').innerHTML=(ADM?diform():'')+'<input type="search" id="q" placeholder="Cari daerah irigasi" aria-label="Cari daerah irigasi"><div class="tabs" style="margin:0 0 10px">'+[['el','Dari tertinggi (mdpl)'],['ab','Abjad']].map(x=>`<button data-u="${x[0]}">${x[1]}</button>`).join('')+'</div><p class="note" id="elm"></p><div id="ls"></div>';if(ADM)dibind();
+  let pesan='';const lv=$('#lv'),pts=()=>a.flatMap(d=>diHulu(d).map(b=>[b[1],b[2]])),kurang=()=>pts().some(p=>EV[p[0]+','+p[1]]==null),
+  draw=()=>{const q=$('#q').value.toLowerCase(),byEl=st.ud=='el',F=a.filter(d=>d.nama.toLowerCase().includes(q)),ev=d=>{const v=diEl(d);return v==null?-1e9:v};
+    F.sort(byEl?(p,r)=>ev(r)-ev(p)||p.nama.localeCompare(r.nama):(p,r)=>p.nama.localeCompare(r.nama));
+    $('#ls').innerHTML=F.map(d=>{const e=diEl(d);return `<button class="row" data-i="${d.id}"><b>DI ${esc(d.nama)}</b><em>${n1(baku(d),0)} ha</em><span>${n1(d.panjangKm,2)} km saluran · ${d.bangunan.length} bangunan</span><span style="text-align:right">${e!=null?e+' mdpl · ':''}peta ${d.tahun}</span></button>`}).join('')||'<p class="lead">Tidak ada yang cocok.</p>';
+    lv.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.u==st.ud));const em=$('#elm');if(em)em.textContent=pesan;
+    $('#ls').querySelectorAll('.row').forEach(x=>x.onclick=()=>{st.d=DB.di.find(d=>d.id==x.dataset.i);st.tab='ring';route()})},
+  ambil=()=>{if(!kurang()){pesan='Ketinggian ('+'mdpl'+') = titik tertinggi bendung atau sumber air di DI itu. '+ELT;return}pesan='Mengambil data ketinggian…';
+    muatElev(pts()).then(()=>{pesan=(kurang()?'Sebagian aset belum punya data ketinggian. ':'')+'Ketinggian (mdpl) = titik tertinggi bendung atau sumber air di DI itu. '+ELT;if(st.v=='di'&&!st.d&&$('#ls'))draw()}).catch(()=>{pesan='Ketinggian belum bisa diambil, periksa sinyal. Urutan memakai abjad. Ketuk Dari tertinggi untuk mencoba lagi.';st.ud='ab';if(st.v=='di'&&!st.d&&$('#ls'))draw()})};
+  lv.querySelectorAll('.tabs button').forEach(x=>x.onclick=()=>{st.ud=x.dataset.u;if(st.ud=='el')ambil();draw()});
+  $('#q').oninput=draw;if(st.ud=='el')ambil();draw();
 }
 async function listWil(a){
   const lv=$('#lv');lv.innerHTML='<p class="note">Memuat batas desa…</p>';

@@ -13,6 +13,10 @@ Setelah memilih nama juru, layar pertama menampilkan **kelompok aset** di wilaya
 3. Ketuk satu aset. Aplikasi membuka daerah irigasinya, menandai aset itu di peta dengan lingkaran merah, dan menampilkan rinciannya (koordinat, foto, kondisi).
 4. Tombol panah di kiri atas membawa Anda kembali ke daftar kelompok. Tab **Daerah irigasi** menampilkan daftar DI seperti biasa.
 
+## Daftar daerah irigasi diurutkan menurut ketinggian
+
+Pada tab **Daerah irigasi**, daftar secara bawaan diurutkan **dari yang tertinggi (mdpl) ke yang terendah**, dengan angka ketinggian di kanan tiap DI (misalnya "135 mdpl"). Ketinggian sebuah DI adalah titik tertinggi di antara bendung atau sumber airnya, jadi urutan ini kira-kira dari hulu ke hilir. Ketuk **Abjad** untuk mengurutkan menurut nama. Data ketinggian diambil dari internet saat pertama kali dibuka (butuh sinyal), lalu tersimpan di HP. Angkanya perkiraan dengan ketelitian beberapa meter.
+
 ## Melihat skema jaringan dan mengunduh gambarnya
 
 1. Buka daerah irigasi, lalu tab **Skema**.

@@ -16,6 +16,7 @@ Menampilkan baku sawah, panjang saluran, bangunan, debit, dan realisasi tanam (p
 - Tab **Debit** dan **Bangunan**.
 - Tab **Foto**: galeri foto bangunan. Foto lama bisa disimpan di repositori (folder `foto/`), foto baru diunggah dari HP lewat Supabase dengan antrean tanpa sinyal dan menu **Sinkron** (lihat [docs/FOTO.md](docs/FOTO.md)).
 - Pembagian wilayah: tab **Wilayah (desa)** menampilkan desa beserta aset di dalamnya (bendung, sumber air, dan lainnya), dan setiap aset menampilkan desa serta kecamatannya, dihitung dari koordinat dan batas desa Kabupaten Pasuruan (`desa.json`).
+- Daftar daerah irigasi pada tiap juru diurutkan dari yang tertinggi (mdpl). Ketinggian sebuah DI diambil dari titik tertinggi bendung atau sumber airnya (hulu), dengan tombol untuk kembali ke urutan abjad.
 - Daftar bendung dan sumber air diurutkan dari yang tertinggi (hulu) ke terendah. Ketinggian diambil dari Copernicus DEM 90 m lewat Open-Meteo (gratis untuk non-komersial, mohon cantumkan kedua sumber itu), disimpan di HP, dan ikut terbawa di `data.json` bila diunduh oleh pengelola. Ini perkiraan dengan ketelitian beberapa meter.
 - Status limpasan tampil langsung pada daftar bendung dan sumber air (misalnya "Limpasan 950 lt/dt" atau "Tanpa limpasan").
 - Limpasan (loberan) bendung dan mata air dari Excel laporan 10 harian: lebar, kondisi, tinggi dan debit per hari, tampil di tab Debit dan di rincian aset.
