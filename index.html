@@ -311,7 +311,7 @@ function dl(){DB.di.forEach(d=>{if(OV[d.nama]!=null)d.bakuEdit=OV[d.nama]});DB.v
 async function imp(e){
   const f=e.target.files[0];if(!f)return;$('#xs').textContent='Membaca file…';
   try{
-    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),g=re=>{const n=wb.SheetNames.find(x=>re.test(x.trim().toLowerCase()));return n?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:null}):null},
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),g=re=>{const n=wb.SheetNames.find(x=>re.test(x.trim().toLowerCase()));return n?barisA(wb.Sheets[n]):null},
     r5=g(/^5\s*-/),r5a=g(/^5a\b/)||[],r6=g(/^0?6\b/);
     if(!r5||!r6)throw new Error('sheet 5 atau 06 tidak ditemukan');
     const T5=blocks(r5),T5a=blocks(r5a),Q=deb(r6),t={},q={},sm={},bd={},miss=[];
@@ -669,6 +669,7 @@ function lb(f,d){
 }
 
 /*GRF*/
+function barisA(ws){const g=XLSX.utils.decode_range(ws['!ref']||'A1');g.s.c=0;g.s.r=0;ws['!ref']=XLSX.utils.encode_range(g);return XLSX.utils.sheet_to_json(ws,{header:1,defval:null})}
 const BLN={januari:1,pebruari:2,februari:2,maret:3,april:4,mei:5,juni:6,juli:7,agustus:8,september:9,oktober:10,nopember:11,november:11,desember:12},
 BLS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 let GR={kj:null,di:null,bd:'',thn:''},GC={};
@@ -743,12 +744,13 @@ async function impLim(files){
     try{
       const buf=await f.arrayBuffer(),nm=XLSX.read(buf,{type:'array',bookSheets:true}).SheetNames.find(x=>/^0?6\b/.test(x.trim().toLowerCase()));
       if(!nm)throw new Error('sheet 06 tidak ada');
-      const wb=XLSX.read(buf,{type:'array',sheets:[nm]}),rows=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,defval:null}),tgl=tglPeriode(rows);
+      const wb=XLSX.read(buf,{type:'array',sheets:[nm]}),rows=barisA(wb.Sheets[nm]),tgl=tglPeriode(rows);
       if(!tgl)throw new Error('tanggal periode tidak terbaca');
       const bd=petaDebit(DB.di,deb(rows)).bd,out=[];
       for(const di in bd){const cnt={};(bd[di]||[]).forEach(x=>{
         const u=cnt[x.n]=cnt[x.n]==null?0:cnt[x.n]+1,qa=(x.q||[]).filter(v=>v!=null);
         out.push({periode:tgl,di_nama:di,bendung:x.n,urut:u,jenis:x.jenis,q_rata:+((x.qr!=null?x.qr:qa.length?qa.reduce((a,b)=>a+b,0)/qa.length:0)).toFixed(2),q_hari:x.q||[]})})}
+      if(!out.length)throw new Error('baris limpasan tidak ditemukan di sheet 06');
       for(let j=0;j<out.length;j+=400){
         const r=await sb('/rest/v1/limpasan?on_conflict=periode,di_nama,bendung,urut',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(out.slice(j,j+400))});
         if(!r.ok)throw new Error('kirim '+r.status+' '+(await r.text()).slice(0,100))}
