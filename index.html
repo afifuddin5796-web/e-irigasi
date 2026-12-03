@@ -97,6 +97,7 @@ a.btn{text-decoration:none;color:var(--tx);display:inline-block}
 .chip b{display:block;font-size:20px;font-weight:800}.chip span{color:var(--mu);font-size:12px}
 .skw svg.zo .tk{display:none}
 .imp{margin-top:28px;border-top:1px solid var(--ln);padding-top:6px}
+.gsel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.gsel label{display:grid;gap:4px;color:var(--mu);font-size:13px}.gsel select{background:var(--s1);border:1px solid var(--ln);border-radius:10px;color:var(--tx);padding:10px;font:inherit;min-width:0;width:100%}.gch{overflow-x:auto;background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:8px;margin-top:12px}.gch svg{display:block}
 </style>
 </head>
 <body>
@@ -113,8 +114,8 @@ esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&
 const baku=d=>{if(OV[d.nama]!=null)return OV[d.nama];if(d.bakuEdit!=null)return d.bakuEdit;if(MB[d.nama])return MB[d.nama].t27.total;const x=d.tanam&&d.tanam.baku;if(!x)return d.bakuKmz;return Math.abs(x-d.bakuKmz)/x>.15?Math.max(x,d.bakuKmz):x};
 try{JU=localStorage.getItem('juru')||'';OV=JSON.parse(localStorage.getItem('ov')||'{}');UP=JSON.parse(localStorage.getItem('up')||'null');KO=JSON.parse(localStorage.getItem('kz')||'{}');DN=JSON.parse(localStorage.getItem('dn')||'[]');EV=JSON.parse(localStorage.getItem('elev')||'{}');MTL=JSON.parse(localStorage.getItem('mt')||'null');ADM=localStorage.getItem('adm')==='1'}catch(e){}
 fetch('data.json').then(r=>r.json()).then(async j=>{DB=j;EV={...(DB.elev||{}),...EV};await petaLap();limpas();applyDn();applyUp();applyKz();await petaMt();route()}).catch(()=>app.innerHTML='<p class="lead">Data gagal dimuat. Pastikan data.json ada di folder yang sama dengan index.html.</p>');
-$('#back').onclick=()=>{if(st.g&&!st.d){st.g=false}else if(st.d){st.d=null}else if(st.k){st.k=null}else if(st.w!=null){st.w=null;st.v='wil'}else{st.j=null;st.w=null;}route()};
-function route(){$('#adm').hidden=!ADM;if(map){map.remove();map=null}$('#back').hidden=!(st.j||st.g);st.d?detail():st.g?ugab():st.j?list():home()}
+$('#back').onclick=()=>{if(st.gf){st.gf=false}else if(st.g&&!st.d){st.g=false}else if(st.d){st.d=null}else if(st.k){st.k=null}else if(st.w!=null){st.w=null;st.v='wil'}else{st.j=null;st.w=null;}route()};
+function route(){$('#adm').hidden=!ADM;if(map){map.remove();map=null}$('#back').hidden=!(st.j||st.g||st.gf);st.gf?grafik():st.d?detail():st.g?ugab():st.j?list():home()}
 function home(){
   $('#ttl').innerHTML='e-Irigasi<small>Periode '+esc(DB.periode)+'</small>';
   const L=DB.di,B=L.reduce((s,d)=>s+baku(d),0),PK=L.reduce((s,d)=>s+(+d.panjangKm||0),0),C={};let NA=0;
@@ -133,11 +134,11 @@ function home(){
    (nt?`<h2>Realisasi tanam periode ${esc(DB.periode)}</h2>`+bars.map(r=>`<div class="bar"><span>${r[0]}</span><div><i style="width:${Math.min(100,BT?r[1]/BT*100:0)}%;background:${r[2]}"></i></div><b>${n1(r[1],0)} ha</b></div>`).join('')+`<p class="note">Persentase terhadap luas baku seluruhnya.${nt<L.length?' Data tanaman terbaca untuk '+nt+' dari '+L.length+' daerah irigasi.':''}</p>`:'')+
    `<h2>Aset irigasi</h2><div class="chips">`+KAT.filter(k=>C[k[0]]).map(k=>`<div class="chip" style="border-left:4px solid ${KC[k[0]]}"><b>${n1(C[k[0]],0)}</b><span>${k[1]}</span></div>`).join('')+`</div>`+
    (lb?`<p class="note">Limpasan (loberan) tercatat di ${ll} dari ${lb} bendung yang diukur pada periode ini.</p>`:'')+
-   `<h2>Skema gabungan</h2><button class="row" id="gb" type="button"><b>Skema gabungan seluruh UPT</b><em>›</em><span>Peta skema daerah irigasi, konstruksi, sosiohidro, serta ploting tenaga pekarya dan POB/PPA</span><span></span></button>`+
+   `<h2>Grafik</h2><button class="row" id="gf" type="button"><b>Grafik limpasan per bendung</b><em>›</em><span>Riwayat limpasan tiap bendung per laporan tanaman 10 harian</span><span></span></button><h2>Skema gabungan</h2><button class="row" id="gb" type="button"><b>Skema gabungan seluruh UPT</b><em>›</em><span>Peta skema daerah irigasi, konstruksi, sosiohidro, serta ploting tenaga pekarya dan POB/PPA</span><span></span></button>`+
    `<h2>Pilih juru pengairan</h2>`+(JU&&DB.juru.includes(JU)?`<div class="act" style="margin:0 0 12px"><button class="btn p" id="lj" type="button">Lanjutkan sebagai Juru ${esc(JU)}</button></div>`:'')+
    '<div class="juru">'+DB.juru.map(j=>{const a=DB.di.filter(d=>d.juru===j);return `<button class="jb" data-j="${esc(j)}"><b>${esc(j)}</b><span>${a.length} daerah irigasi · ${n1(a.reduce((s,d)=>s+baku(d),0),0)} ha</span></button>`}).join('')+'</div>';
   app.querySelectorAll('.jb').forEach(b=>b.onclick=()=>{st.j=b.dataset.j;JU=st.j;try{localStorage.setItem('juru',st.j)}catch(e){}route()});
-  const lj=$('#lj');if(lj)lj.onclick=()=>{st.j=JU;route()};const gb=$('#gb');if(gb)gb.onclick=()=>{st.g=true;st.gi=0;route()};
+  const lj=$('#lj');if(lj)lj.onclick=()=>{st.j=JU;route()};const gb=$('#gb');if(gb)gb.onclick=()=>{st.g=true;st.gi=0;route()};const gf=$('#gf');if(gf)gf.onclick=()=>{st.gf=true;route()};
   if(ADM)xl();
 }
 function list(){
@@ -667,6 +668,95 @@ function lb(f,d){
     if(r.ok){f.bangunan=v||null;o.querySelector('#lbt').textContent='Tautan disimpan.'}else o.querySelector('#lbt').textContent='Gagal menyimpan ('+r.status+').'};
 }
 
+/*GRF*/
+const BLN={januari:1,pebruari:2,februari:2,maret:3,april:4,mei:5,juni:6,juli:7,agustus:8,september:9,oktober:10,nopember:11,november:11,desember:12},
+BLS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+let GR={kj:null,di:null,bd:'',thn:''},GC={};
+function tglPeriode(rows){
+  for(const r of rows.slice(0,15))for(const c of r)if(typeof c=='string'&&/PERIODE/i.test(c)){
+    const m=c.match(/(\d{1,2})\s*(?:-|s\s*\/\s*d|sd|s\.d\.?)\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/i);
+    if(m&&BLN[m[3].toLowerCase()])return m[4]+'-'+String(BLN[m[3].toLowerCase()]).padStart(2,'0')+'-'+m[1].padStart(2,'0')}
+  return null}
+const lblP=t=>{const a=t.split('-');return +a[2]+' '+BLS[+a[1]-1]+' '+a[0].slice(2)};
+async function muatGrafik(di){
+  if(GC[di])return GC[di];
+  let all=[],off=0;
+  for(;;){
+    const r=await sb('/rest/v1/limpasan?di_nama=eq.'+encodeURIComponent(di)+'&select=periode,bendung,urut,jenis,q_rata&order=periode.asc&limit=1000&offset='+off);
+    if(!r.ok)throw new Error('baca data '+r.status);
+    const a=await r.json();all=all.concat(a);if(a.length<1000)break;off+=1000}
+  return GC[di]=all}
+function grafik(){
+  $('#ttl').innerHTML='Grafik limpasan<small>Riwayat per laporan 10 harian</small>';
+  const kj=GR.kj||(JU&&DB.juru.includes(JU)?JU:DB.juru[0]);GR.kj=kj;
+  const L=DB.di.filter(d=>d.juru===kj);
+  if(!L.find(d=>d.nama===GR.di)){GR.di=L[0]&&L[0].nama;GR.bd='';GR.thn=''}
+  app.innerHTML='<p class="lead">Limpasan (loberan) di bendung per periode laporan tanaman. Satuan lt/det.</p>'+
+   '<div class="gsel"><label>Kejuron<select id="gk">'+DB.juru.map(j=>'<option'+(j===kj?' selected':'')+'>'+esc(j)+'</option>').join('')+'</select></label>'+
+   '<label>Daerah irigasi<select id="gd">'+L.map(d=>'<option'+(d.nama===GR.di?' selected':'')+'>'+esc(d.nama)+'</option>').join('')+'</select></label></div><div id="gc"><p class="note">Memuat…</p></div>'+
+   (ADM?'<section class="imp"><h2>Impor laporan tanaman (riwayat limpasan)</h2><p class="lead">Pilih satu atau banyak file Excel laporan 10 harian (sheet 06). Boleh sekaligus semua arsip. File yang sama diimpor ulang akan menimpa, bukan menggandakan.</p><input type="file" id="gx" accept=".xlsx,.xlsm" multiple aria-label="File Excel laporan"><p class="note" id="gs"></p></section>':'');
+  $('#gk').onchange=e=>{GR.kj=e.target.value;GR.di=null;grafik()};
+  $('#gd').onchange=e=>{GR.di=e.target.value;GR.bd='';GR.thn='';gambar()};
+  const gx=$('#gx');if(gx)gx.onchange=e=>impLim([...e.target.files]);
+  gambar()}
+async function gambar(){
+  const el=$('#gc');if(!el)return;
+  if(!fotoOn()){el.innerHTML='<p class="note">Grafik memakai penyimpanan bersama (Supabase) yang sama dengan sinkron foto, tetapi belum diaktifkan di config.js.</p>';return}
+  const di=GR.di;if(!di){el.innerHTML='';return}
+  let R;try{R=await muatGrafik(di)}catch(e){el.innerHTML='<p class="note">Gagal memuat data ('+esc(e.message)+'). Pastikan tabel limpasan sudah dibuat di Supabase.</p>';return}
+  if(GR.di!==di)return;
+  if(!R.length){el.innerHTML='<p class="note">Belum ada riwayat limpasan untuk '+esc(di)+'.'+(ADM?' Impor file laporan di bagian bawah.':' Pengelola perlu mengimpor laporan tanaman.')+'</p>';return}
+  const key=r=>r.bendung+(r.urut>0?' #'+(r.urut+1):''),kb={};
+  R.forEach(r=>{const k=key(r),o=kb[k]||(kb[k]={n:0});if(+r.q_rata>0)o.n++});
+  const names=Object.keys(kb).sort((a,b)=>kb[b].n-kb[a].n||a.localeCompare(b)),
+  thns=[...new Set(R.map(r=>r.periode.slice(0,4)))].sort();
+  if(GR.bd&&!kb[GR.bd])GR.bd='';if(GR.thn&&!thns.includes(GR.thn))GR.thn='';
+  const per=[...new Set(R.map(r=>r.periode))].sort().filter(p=>!GR.thn||p.startsWith(GR.thn)),m={};
+  R.forEach(r=>{if(GR.bd&&key(r)!==GR.bd)return;m[r.periode]=(m[r.periode]||0)+(+r.q_rata||0)});
+  const S=per.map(p=>({p,v:+(m[p]||0).toFixed(1)})),pos=S.filter(x=>x.v>0),mx=pos.reduce((a,x)=>x.v>a.v?x:a,{v:0,p:''});
+  el.innerHTML='<div class="gsel"><label>Bendung<select id="gb2"><option value="">Semua bendung (total)</option>'+names.map(k=>'<option value="'+esc(k)+'"'+(k===GR.bd?' selected':'')+'>'+esc(k)+' · '+kb[k].n+'x</option>').join('')+'</select></label>'+
+   '<label>Tahun<select id="gt"><option value="">Semua tahun</option>'+thns.map(t=>'<option'+(t===GR.thn?' selected':'')+'>'+t+'</option>').join('')+'</select></label></div>'+
+   '<div class="cards"><div class="card"><span>Periode tercatat</span><b>'+S.length+'</b></div><div class="card"><span>Periode ada limpasan</span><b>'+pos.length+'</b></div><div class="card"><span>Tertinggi</span><b>'+n1(mx.v)+' <small>lt/det</small></b></div></div>'+
+   (mx.p?'<p class="note">Tertinggi pada periode mulai '+lblP(mx.p)+'.</p>':'')+
+   '<div class="gch" id="gch">'+svgBar(S)+'</div><p class="note" id="gi">Ketuk batang untuk melihat nilainya. Geser ke kiri untuk periode lebih lama.</p>'+
+   (pos.length?'<h2>Periode dengan limpasan</h2><div class="wrap"><table><thead><tr><th>Mulai</th><th>Limpasan (lt/det)</th></tr></thead><tbody>'+pos.slice().reverse().slice(0,15).map(x=>'<tr><td>'+lblP(x.p)+'</td><td>'+n1(x.v)+'</td></tr>').join('')+'</tbody></table></div>'+(pos.length>15?'<p class="note">15 periode terbaru dari '+pos.length+'.</p>':''):'<p class="note">Tidak ada limpasan pada periode yang dipilih.</p>');
+  $('#gb2').onchange=e=>{GR.bd=e.target.value;gambar()};$('#gt').onchange=e=>{GR.thn=e.target.value;gambar()};
+  const ch=$('#gch');ch.scrollLeft=ch.scrollWidth;
+  ch.querySelectorAll('rect[data-i]').forEach(r=>r.onclick=()=>{const x=S[+r.dataset.i];$('#gi').textContent='Periode mulai '+lblP(x.p)+': '+(x.v>0?n1(x.v)+' lt/det':'tidak ada limpasan')})}
+function svgBar(S){
+  const n=S.length,bw=14,gp=5,ml=46,mt=12,mb=30,H=230,W=ml+n*(bw+gp)+8,mx=Math.max(...S.map(x=>x.v),1),
+  e=Math.pow(10,Math.floor(Math.log10(mx))),f=mx/e,top=(f<=1?1:f<=2?2:f<=5?5:10)*e,ph=H-mt-mb;
+  let g='';
+  for(let i=0;i<=4;i++){const y=mt+ph*(1-i/4);g+='<line x1="'+ml+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="#2a3b5c" stroke-width="1"/><text x="'+(ml-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#93a6c4">'+n1(top*i/4,top<4?1:0)+'</text>'}
+  S.forEach((x,i)=>{
+    const px=ml+i*(bw+gp)+gp/2,h=ph*x.v/top;
+    if(x.v>0)g+='<rect x="'+px+'" y="'+(mt+ph-h)+'" width="'+bw+'" height="'+h+'" rx="2" fill="#22d3ee"/>';
+    g+='<rect data-i="'+i+'" x="'+(px-2)+'" y="'+mt+'" width="'+(bw+4)+'" height="'+ph+'" fill="transparent" style="cursor:pointer"/>';
+    if(x.p.endsWith('-01')){const a=x.p.split('-');g+='<text x="'+px+'" y="'+(H-10)+'" font-size="11" fill="#93a6c4">'+BLS[+a[1]-1]+' '+a[0].slice(2)+'</text>'}});
+  return '<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafik limpasan per periode">'+g+'</svg>'}
+async function impLim(files){
+  const s=$('#gs');if(!files.length)return;
+  if(!fotoOn()){s.textContent='Supabase belum aktif di config.js.';return}
+  let ok=0,tot=0,gagal=[];const per=new Set();
+  for(let i=0;i<files.length;i++){
+    const f=files[i];s.textContent='Membaca '+(i+1)+' dari '+files.length+': '+f.name;await new Promise(r=>setTimeout(r,20));
+    try{
+      const buf=await f.arrayBuffer(),nm=XLSX.read(buf,{type:'array',bookSheets:true}).SheetNames.find(x=>/^0?6\b/.test(x.trim().toLowerCase()));
+      if(!nm)throw new Error('sheet 06 tidak ada');
+      const wb=XLSX.read(buf,{type:'array',sheets:[nm]}),rows=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,defval:null}),tgl=tglPeriode(rows);
+      if(!tgl)throw new Error('tanggal periode tidak terbaca');
+      const bd=petaDebit(DB.di,deb(rows)).bd,out=[];
+      for(const di in bd){const cnt={};(bd[di]||[]).forEach(x=>{
+        const u=cnt[x.n]=cnt[x.n]==null?0:cnt[x.n]+1,qa=(x.q||[]).filter(v=>v!=null);
+        out.push({periode:tgl,di_nama:di,bendung:x.n,urut:u,jenis:x.jenis,q_rata:+((x.qr!=null?x.qr:qa.length?qa.reduce((a,b)=>a+b,0)/qa.length:0)).toFixed(2),q_hari:x.q||[]})})}
+      for(let j=0;j<out.length;j+=400){
+        const r=await sb('/rest/v1/limpasan?on_conflict=periode,di_nama,bendung,urut',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(out.slice(j,j+400))});
+        if(!r.ok)throw new Error('kirim '+r.status+' '+(await r.text()).slice(0,100))}
+      tot+=out.length;ok++;per.add(tgl)
+    }catch(e){gagal.push(f.name+' ('+e.message+')')}}
+  GC={};
+  s.textContent='Selesai: '+ok+' dari '+files.length+' file, '+per.size+' periode, '+tot+' baris tersimpan.'+(gagal.length?' Gagal: '+gagal.join('; ')+'.':'');
+  gambar()}
 </script>
 </body>
 </html>
