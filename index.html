@@ -105,6 +105,7 @@ a.btn{text-decoration:none;color:var(--tx);display:inline-block}
 <main id="app"><p class="lead">Memuat data…</p></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="config.js"></script>
+<script src="hujan.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
@@ -139,6 +140,7 @@ function home(){
    '<div class="juru">'+DB.juru.map(j=>{const a=DB.di.filter(d=>d.juru===j);return `<button class="jb" data-j="${esc(j)}"><b>${esc(j)}</b><span>${a.length} daerah irigasi · ${n1(a.reduce((s,d)=>s+baku(d),0),0)} ha</span></button>`}).join('')+'</div>';
   app.querySelectorAll('.jb').forEach(b=>b.onclick=()=>{st.j=b.dataset.j;JU=st.j;try{localStorage.setItem('juru',st.j)}catch(e){}route()});
   const lj=$('#lj');if(lj)lj.onclick=()=>{st.j=JU;route()};const gb=$('#gb');if(gb)gb.onclick=()=>{st.g=true;st.gi=0;route()};const gf=$('#gf');if(gf)gf.onclick=()=>{st.gf=true;route()};
+  grafikHujan();
   if(ADM)xl();
 }
 function list(){
