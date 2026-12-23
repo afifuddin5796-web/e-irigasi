@@ -1,32 +1,40 @@
 // Grafik curah hujan di halaman utama (data: hujan.json).
 let HJ=null,HJT=null;
-const HJW=['#22d3ee','#fbbf24','#a3e635','#fb7185','#c4b5fd','#fb923c'],HJB=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+const HJU=['Purwosari','Purwodadi','Telebuk','Tutur'],HJW=['#d9632b','#d4a017','#9b7ed9','#2f7fd1'],HJB=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 async function grafikHujan(){
   const g=document.querySelector('#gf');if(!g)return;
   const el=document.createElement('section');el.id='hjg';g.previousElementSibling.before(el);
   if(!HJ){try{const r=await fetch('hujan.json');if(!r.ok)throw 0;HJ=await r.json()}catch(e){el.innerHTML='<h2>Curah hujan</h2><p class="note">Data curah hujan belum dapat dimuat.</p>';return}}
   hjGambar(el)}
+const hjJml=a=>a.reduce((s,v)=>s+(v||0),0);
+// grafik garis; nilai null memutus garis
+function hjGaris(label,seri,W,aria){
+  const H=230,ml=38,mr=10,mt=12,mb=24,n=label.length,mx=Math.max(1,...seri.flatMap(s=>s.v.filter(v=>v!=null))),st_=mx>1000?400:100,top=Math.ceil(mx/st_)*st_,
+  x=i=>ml+6+i*(W-ml-mr-6)/(n-1||1),y=v=>mt+(H-mt-mb)*(1-v/top),lompat=Math.ceil(n/((W-ml)/24));
+  let g='';
+  for(let i=0;i<=4;i++){const v=top*i/4;g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="#2a3b5c" stroke-width=".7"/><text x="${ml-7}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#93a6c4">${n1(v,0)}</text>`}
+  label.forEach((l,i)=>{if((n-1-i)%lompat==0)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="#93a6c4">${l}</text>`});
+  seri.forEach(s=>{let d='',p=false;s.v.forEach((v,i)=>{if(v==null){p=false;return}d+=(p?'L':'M')+x(i)+' '+y(v);p=true});
+    g+=`<path d="${d}" fill="none" stroke="${s.w}" stroke-width="2" stroke-linejoin="round"/>`;
+    s.v.forEach((v,i)=>{if(v!=null)g+=`<circle cx="${x(i)}" cy="${y(v)}" r="2.5" fill="${s.w}"><title>${esc(s.nama)}, ${label[i]}: ${n1(v)} mm</title></circle>`})});
+  return `<svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;height:auto" role="img" aria-label="${aria}">${g}</svg>`}
 function hjGambar(el){
-  const S=Object.values(HJ.st),th=[...new Set(S.flatMap(s=>Object.keys(s.th)))].sort();
+  const S=Object.values(HJ.st).map(s=>({nama:s.nama.replace(/ \(.*\)/,''),th:s.th})).sort((a,b)=>HJU.indexOf(a.nama)-HJU.indexOf(b.nama));
+  const th=[...new Set(S.flatMap(s=>Object.keys(s.th)))].sort();
   if(!th.includes(HJT))HJT=th[th.length-1];
-  const D=S.map((s,i)=>({nama:s.nama,w:HJW[i%HJW.length],b:s.th[HJT]&&s.th[HJT].map(m=>m.reduce((a,v)=>a+(v||0),0))}));
-  const ada=D.filter(d=>d.b),mx=Math.max(1,...ada.flatMap(d=>d.b)),top=Math.ceil(mx/200)*200;
-  const bw=13,grp=bw*D.length+14,W=grp*12,H=260,mt=34,mb=24,ph=H-mt-mb,yy=v=>mt+ph*(1-v/top);
-  let sb='',g='';
-  for(let i=0;i<=4;i++){const v=top*i/4,y=yy(v);
-    sb+=`<text x="36" y="${y+4}" text-anchor="end" font-size="11" fill="#93a6c4">${n1(v,0)}</text>`;
-    g+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#2a3b5c"/>`}
-  sb+='<text x="36" y="14" text-anchor="end" font-size="11" fill="#93a6c4">mm</text>';
-  HJB.forEach((b,m)=>{const x0=m*grp+7;
-    D.forEach((d,i)=>{if(!d.b)return;const v=d.b[m],x=x0+i*bw,y=yy(v);
-      g+=`<rect x="${x+1}" y="${y}" width="${bw-2}" height="${mt+ph-y}" rx="2" fill="${d.w}"><title>${esc(d.nama)}, ${b} ${HJT}: ${n1(v)} mm</title></rect>`;
-      g+=`<text transform="translate(${x+bw/2+3.5},${y-3}) rotate(-90)" font-size="10" fill="#eaf1fb">${Math.round(v)}</text>`});
-    g+=`<text x="${x0+bw*D.length/2}" y="${H-7}" text-anchor="middle" font-size="12" fill="#93a6c4">${b}</text>`});
-  el.innerHTML='<h2>Curah hujan per bulan</h2>'+
-   '<div class="tabs" id="hjt" style="overflow-x:auto;margin:0 0 10px">'+th.map(y=>`<button type="button" data-y="${y}" aria-selected="${y===HJT}" style="flex:0 0 auto;padding:8px 14px">${y}</button>`).join('')+'</div>'+
-   '<div class="leg">'+D.map(d=>`<span><i style="background:${d.w}"></i>${esc(d.nama)}: <b style="color:var(--tx)">${d.b?n1(d.b.reduce((a,v)=>a+v,0),0)+' mm':'tidak ada data'}</b></span>`).join('')+'</div>'+
-   `<div style="display:flex;background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:8px 4px"><svg width="40" height="${H}" style="flex:0 0 40px" aria-hidden="true">${sb}</svg><div id="hjs" style="overflow-x:auto;flex:1"><svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;min-width:${W}px;height:${H}px" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Curah hujan bulanan ${HJT} per stasiun">${g}</svg></div></div>`+
-   '<p class="note">Geser grafik ke samping untuk melihat semua bulan. Angka di atas batang dalam mm. Data tahun berjalan bisa belum lengkap.</p>';
-  const t=el.querySelector('#hjt'),a=t.querySelector('[aria-selected=true]');
-  t.scrollLeft=a.offsetLeft-t.offsetLeft-t.clientWidth/2+a.offsetWidth/2;
-  t.querySelectorAll('button').forEach(b=>b.onclick=()=>{HJT=b.dataset.y;hjGambar(el)})}
+  S.forEach((s,i)=>{s.w=HJW[i%HJW.length];s.b=s.th[HJT]?s.th[HJT].map(hjJml):null});
+  const ada=S.filter(s=>s.b),rata=HJB.map((b,m)=>hjJml(ada.map(s=>s.b[m]))/ada.length),
+  W=Math.max(300,Math.min(900,el.clientWidth-28)),
+  kartu='background:var(--s1);border:1px solid #22d3ee66;border-radius:14px;padding:14px 13px;margin-bottom:12px',
+  leg='<div class="leg" style="margin:8px 0">'+S.map(s=>`<span><i style="background:${s.w}"></i>${esc(s.nama)}</span>`).join('')+'</div>',
+  td='style="text-align:right;white-space:nowrap"',nm='style="position:sticky;left:0;background:var(--s1);white-space:nowrap"',
+  baris=(nama,v,tebal)=>`<tr${tebal?' style="font-weight:800"':''}><td ${nm}>${esc(nama)}</td>${(v||HJB.map(()=>null)).map(x=>`<td ${td}>${x==null?'–':n1(x)}</td>`).join('')}<td ${td}><b>${v?n1(hjJml(v)):'–'}</b></td></tr>`;
+  el.innerHTML=`<h2>Data curah hujan</h2><div style="${kartu}"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Curah hujan bulanan (mm)</b>`+
+   '<label style="color:var(--mu);font-size:13px">Tahun <select id="hjt" style="background:var(--bg);border:1px solid var(--ln);border-radius:8px;color:var(--tx);padding:7px 10px;font:inherit;min-width:96px;margin-left:6px">'+th.slice().reverse().map(y=>`<option${y===HJT?' selected':''}>${y}</option>`).join('')+'</select></label></div>'+leg+
+   hjGaris(HJB,ada.map(s=>({nama:s.nama,w:s.w,v:s.b})),W,'Curah hujan bulanan '+HJT)+
+   '<div class="wrap" style="border:1px solid var(--ln);border-radius:10px;margin-top:10px"><table style="font-size:13px"><thead><tr><th '+nm+'>STASIUN</th>'+HJB.map(b=>`<th ${td}>${b.toUpperCase()}</th>`).join('')+`<th ${td}>TOTAL</th></tr></thead><tbody>`+
+   S.map(s=>baris(s.nama,s.b)).join('')+baris('Rerata',rata,true)+'</tbody></table></div></div>'+
+   `<div style="${kartu}"><b>Total curah hujan tahunan (mm)</b>`+leg+
+   hjGaris(th,S.map(s=>({nama:s.nama,w:s.w,v:th.map(y=>s.th[y]?hjJml(s.th[y].map(hjJml)):null)})),W,'Total curah hujan tahunan')+'</div>';
+  el.querySelector('#hjt').onchange=e=>{HJT=e.target.value;const p=scrollY;hjGambar(el);scrollTo(0,p)}}
