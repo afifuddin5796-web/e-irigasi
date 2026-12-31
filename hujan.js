@@ -1,5 +1,5 @@
 // Grafik curah hujan di halaman utama (data: hujan.json).
-let HJ=null,HJT=null;
+let HJ=null,HJT=null,HJM=null;
 
 const HJU=['Purwosari','Purwodadi','Telebuk','Tutur'],HJW=['#d9632b','#d4a017','#9b7ed9','#2f7fd1'],HJB=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 async function grafikHujan(){
@@ -29,12 +29,24 @@ function hjGambar(el){
   kartu='background:var(--s1);border:1px solid #22d3ee66;border-radius:14px;padding:14px 13px;margin-bottom:12px',
   leg='<div class="leg" style="margin:8px 0">'+S.map(s=>`<span><i style="background:${s.w}"></i>${esc(s.nama)}</span>`).join('')+'</div>',
   td='style="text-align:right;white-space:nowrap"',nm='style="position:sticky;left:0;background:var(--s1);white-space:nowrap"',
-  baris=(nama,v,tebal)=>`<tr${tebal?' style="font-weight:800"':''}><td ${nm}>${esc(nama)}</td>${(v||HJB.map(()=>null)).map(x=>`<td ${td}>${x==null?'–':n1(x)}</td>`).join('')}<td ${td}><b>${v?n1(hjJml(v)):'–'}</b></td></tr>`;
+  baris=(nama,v,tebal,n=12)=>`<tr${tebal?' style="font-weight:800"':''}><td ${nm}>${esc(nama)}</td>${(v||Array(n).fill(null)).map(x=>`<td ${td}>${x==null?'–':n1(x)}</td>`).join('')}<td ${td}><b>${v?n1(hjJml(v)):'–'}</b></td></tr>`;
+  // harian: bulan terpilih, awalnya bulan terakhir yang ada hujan
+  if(HJM==null){HJM=11;while(HJM>0&&!ada.some(s=>s.th[HJT][HJM].some(v=>v>0)))HJM--}
+  const nh=new Date(+HJT,HJM+1,0).getDate(),tgl=Array.from({length:nh},(_,i)=>i+1),
+  hari=S.map(s=>({nama:s.nama,w:s.w,v:s.th[HJT]?s.th[HJT][HJM]:null})),
+  rh=tgl.map((_,i)=>{const v=hari.map(s=>s.v&&s.v[i]).filter(x=>x!=null);return v.length?hjJml(v)/v.length:null}),
+  pilih=(id,isi)=>`<select id="${id}" style="background:var(--bg);border:1px solid var(--ln);border-radius:8px;color:var(--tx);padding:7px 10px;font:inherit;margin-left:6px">${isi}</select>`,
+  harian=`<div style="${kartu}"><b>Curah hujan harian (mm)</b><div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;color:var(--mu);font-size:13px"><label>Bulan ${pilih('hjm',HJB.map((b,i)=>`<option value="${i}"${i===HJM?' selected':''}>${b}</option>`).join(''))}</label><label>Tahun ${pilih('hjt2',th.slice().reverse().map(y=>`<option${y===HJT?' selected':''}>${y}</option>`).join(''))}</label></div>`+leg+
+   hjGaris(tgl,hari.filter(s=>s.v),W,'Curah hujan harian '+HJB[HJM]+' '+HJT)+
+   '<div class="wrap" style="border:1px solid var(--ln);border-radius:10px;margin-top:10px"><table style="font-size:13px"><thead><tr><th '+nm+'>STASIUN</th>'+tgl.map(t=>`<th ${td}>${t}</th>`).join('')+`<th ${td}>TOTAL</th></tr></thead><tbody>`+
+   hari.map(s=>baris(s.nama,s.v,false,nh)).join('')+baris('Rerata',rh,true,nh)+'</tbody></table></div></div>';
   el.innerHTML=`<h2>Data curah hujan</h2><div style="${kartu}"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Curah hujan bulanan (mm)</b>`+
    '<label style="color:var(--mu);font-size:13px">Tahun <select id="hjt" style="background:var(--bg);border:1px solid var(--ln);border-radius:8px;color:var(--tx);padding:7px 10px;font:inherit;min-width:96px;margin-left:6px">'+th.slice().reverse().map(y=>`<option${y===HJT?' selected':''}>${y}</option>`).join('')+'</select></label></div>'+leg+
    hjGaris(HJB,ada.map(s=>({nama:s.nama,w:s.w,v:s.b})),W,'Curah hujan bulanan '+HJT)+
    '<div class="wrap" style="border:1px solid var(--ln);border-radius:10px;margin-top:10px"><table style="font-size:13px"><thead><tr><th '+nm+'>STASIUN</th>'+HJB.map(b=>`<th ${td}>${b.toUpperCase()}</th>`).join('')+`<th ${td}>TOTAL</th></tr></thead><tbody>`+
-   S.map(s=>baris(s.nama,s.b)).join('')+baris('Rerata',rata,true)+'</tbody></table></div></div>'+
+   S.map(s=>baris(s.nama,s.b)).join('')+baris('Rerata',rata,true)+'</tbody></table></div></div>'+harian+
    `<div style="${kartu}"><b>Total curah hujan tahunan (mm)</b>`+leg+
    hjGaris(th,S.map(s=>({nama:s.nama,w:s.w,v:th.map(y=>s.th[y]?hjJml(s.th[y].map(hjJml)):null)})),W,'Total curah hujan tahunan')+'</div>';
-  el.querySelector('#hjt').onchange=e=>{HJT=e.target.value;const p=scrollY;hjGambar(el);scrollTo(0,p)}}
+  const ganti=f=>e=>{f(e.target.value);const p=scrollY;hjGambar(el);scrollTo(0,p)};
+  el.querySelector('#hjt').onchange=el.querySelector('#hjt2').onchange=ganti(v=>{HJT=v;HJM=null});
+  el.querySelector('#hjm').onchange=ganti(v=>{HJM=+v})}
